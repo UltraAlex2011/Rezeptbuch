@@ -1,9 +1,12 @@
 {
-    "id": "rezeptbuch",
+    "id": "rezepte",
     "name": "Rezeptbuch",
     "beschreibung": "Rezepte mit Zutaten, Zubereitung und allen Nährstoffen je Portion",
     "ansicht": "Inhalt.qml",
-    "groesse": [900, 620],
-    "taste": "",
+    "groesse": [
+        980,
+        660
+    ],
+    "taste": "ALT+O",
     "bereich": true
 }
