@@ -1,11 +1,11 @@
 # Rezeptbuch
 
-Rezepte mit Zutaten, Zubereitung und allen Nährstoffen je Portion
+Recipes with ingredients, preparation and every nutrient per serving
 
-Eigenes Programm aus der [Werkstatt](https://github.com/UltraAlex2011/Werkstatt):
-laeuft eingebettet in jeder Shell, die den Programm-Vertrag kennt (A-Shell: in der
-Notch, im eingestellten Material), sonst im eigenen Fenster.
+A standalone program from the [Werkstatt](https://github.com/UltraAlex2011/Werkstatt):
+runs embedded in any shell that knows the program contract (A-Shell: in the
+notch, in the configured material), otherwise in its own window.
 
     ./start.sh [argument]
 
-Doku: [Doku/Rezeptbuch.md](Doku/Rezeptbuch.md)
+Docs: [Doku/Rezeptbuch.md](Doku/Rezeptbuch.md)

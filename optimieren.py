@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-# Rechner hinter den Rezepten: sucht per linearer Optimierung die Mischung
-# mit den wenigsten Kalorien, bei der jeder Naehrstoff mindestens ANTEIL des
-# Tagesziels aus buch.json erreicht. Nur Standardbibliothek.
-#   optimieren.py [anteil=0.4] [euro_gewicht=0]
-# Kandidaten = Lebensmittel aus buch.json plus KANDIDATEN unten; Obergrenzen
-# (Gramm) halten das Ergebnis essbar. Nicht erreichbare Stoffe werden
-# genannt und ausgelassen. Ergebnis von Hand auf Kuechenmengen runden und in
-# buch.json eintragen - die Ansicht rechnet dann selbst nach.
+# Calculator behind the recipes: uses linear optimization to find the mix
+# with the fewest calories at which every nutrient reaches at least ANTEIL
+# (share) of the daily target from buch.json. Standard library only.
+#   optimieren.py [share=0.4] [euro_weight=0]
+# Candidates = foods from buch.json plus KANDIDATEN below; upper limits
+# (grams) keep the result edible. Nutrients that can't be reached are
+# named and left out. Round the result to kitchen amounts by hand and enter
+# it in buch.json - the view then recalculates on its own.
 import json, os, sys
 def simplex(c, A, b, kinds):
     # min c x, A x (kinds: '>=','<=','=') b, x>=0
@@ -34,7 +34,7 @@ def simplex(c, A, b, kinds):
                 if T[i][e]>1e-9:
                     q=T[i][-1]/T[i][e]
                     if best is None or q<best[0]-1e-12 or (abs(q-best[0])<1e-12 and basis[i]<basis[best[1]]): best=(q,i)
-            if best is None: raise Exception("unbeschraenkt")
+            if best is None: raise Exception("unbounded")
             p=best[1]; pv=T[p][e]; T[p]=[v/pv for v in T[p]]
             for i in range(m):
                 if i!=p and abs(T[i][e])>1e-12:
@@ -48,7 +48,7 @@ def simplex(c, A, b, kinds):
         if basis[i]<n: x[basis[i]]=T[i][-1]
     return x
 
-# Weitere Kandidaten je 100 g (BLS/USDA), Preis in Euro je 100 g
+# More candidates per 100 g (BLS/USDA), price in euro per 100 g
 KANDIDATEN = {
     "hafer": {"preis": 0.2, "je100": {"kcal": 379, "prot": 13.2, "fett": 6.5, "kh": 58, "zucker": 1, "bal": 10.1, "ala": 0.1, "la": 2.4, "ca": 52, "p": 410, "mg": 138, "k": 362, "na": 6, "fe": 4.3, "zn": 3.6, "cu": 0.39, "mn": 3.6, "se": 6, "i": 1, "vE": 0.4, "vK": 2, "b1": 0.46, "b2": 0.16, "b3": 4.1, "b5": 1.1, "b6": 0.1, "b7": 20, "b9": 32, "chol": 40}},
     "banane": {"preis": 0.18, "je100": {"kcal": 89, "prot": 1.1, "fett": 0.3, "kh": 20.2, "zucker": 12.2, "bal": 2.6, "ca": 5, "p": 22, "mg": 27, "k": 358, "na": 1, "fe": 0.26, "zn": 0.15, "cu": 0.08, "mn": 0.27, "se": 1, "vA": 3, "vE": 0.1, "vK": 0.5, "b1": 0.03, "b2": 0.07, "b3": 0.8, "b5": 0.33, "b6": 0.37, "b7": 2.6, "b9": 20, "vC": 8.7, "chol": 9.8}},
@@ -63,7 +63,7 @@ KANDIDATEN = {
 OBERGRENZE = {"quark": 250, "milch": 250, "lein": 15, "kiwi": 150, "melone": 250, "haferkleie": 40,
               "weizenkeime": 25, "hafer": 60, "banane": 120, "himbeeren": 150, "heidelbeeren": 150,
               "kakao": 10, "chia": 15, "orange": 200, "eiklar": 100, "sonnenblume": 15}
-# was der User nicht isst, bleibt draussen
+# what the user doesn't eat stays out
 OHNE = {"eiklar", "sonnenblume", "vitd"}
 
 
@@ -79,7 +79,7 @@ def main():
     w = lambda f, k: lm[f]["je100"].get(k, 0)
     offen = [k for k in ziel if sum(w(f, k) * OBERGRENZE[f] / 100 for f in essen) < anteil * ziel[k]]
     for k in offen:
-        print(f"nicht erreichbar: {k}")
+        print(f"not reachable: {k}")
     A, b, art = [], [], []
     for k in ziel:
         if k not in offen:
@@ -89,12 +89,12 @@ def main():
         A.append(z); b.append(OBERGRENZE[f] / 100); art.append("<=")
     x = simplex([w(f, "kcal") + euro * lm[f].get("preis", 0) for f in essen], A, b, art)
     if x is None:
-        sys.exit("keine Loesung")
+        sys.exit("no solution")
     for f, v in zip(essen, x):
         if v > 1e-4:
             print(f"{f:12} {v * 100:6.0f} g")
     print(f"{sum(w(f, 'kcal') * v for f, v in zip(essen, x)):.0f} kcal, "
-          f"{sum(lm[f].get('preis', 0) * v for f, v in zip(essen, x)):.2f} Euro")
+          f"{sum(lm[f].get('preis', 0) * v for f, v in zip(essen, x)):.2f} euro")
 
 
 main()

@@ -1,16 +1,16 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Eigene Strich-Symbole des Rezeptbuchs im 24er-Raster, auf "size" skaliert.
+// The Rezeptbuch's own line icons on a 24 grid, scaled to "size".
 Item {
     id: root
     property string art: "schale"
     property real size: 24
     property color color: Stil.text
-    property real staerke: 1.9   // Strichstaerke im 24er-Raster
+    property real staerke: 1.9   // stroke width on the 24 grid
 
     readonly property var pfade: ({
-        // Schale mit zwei Dampffaeden
+        // bowl with two wisps of steam
         schale: [{ d: "M3.2 11.2h17.6a8.8 8.8 0 0 1-17.6 0z" },
                  { d: "M8.6 8.2c0-1.4 1.2-1.8 1.2-3.2M13.2 8.2c0-1.4 1.2-1.8 1.2-3.2" }],
         warnung: [{ d: "M12 4.2l8.8 15.2H3.2z" }, { d: "M12 9.6v4" },

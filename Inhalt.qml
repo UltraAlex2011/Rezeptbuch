@@ -3,9 +3,9 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 
-// Rezeptbuch (ALT+O): Rezepte mit Zutaten, Zubereitung und allen
-// Naehrstoffen je Portion. Daten: rezepte/buch.json - Lebensmittel stehen
-// dort einmal je 100 g, die Summen rechnet diese Ansicht selbst.
+// Rezeptbuch (ALT+O): recipes with ingredients, preparation and every
+// nutrient per serving. Data: rezepte/buch.json - foods are listed there
+// once per 100 g, this view computes the sums itself.
 Item {
     id: root
 
@@ -22,10 +22,10 @@ Item {
 
     readonly property var rezepte: buch.rezepte || []
     readonly property var rezept: rezepte.length > 0 ? rezepte[Math.min(auswahl, rezepte.length - 1)] : null
-    // Naehrwerte immer je Portion, nur die Zutaten wachsen mit
+    // Nutrient values always per serving, only the ingredients grow
     readonly property var summe: rechne(rezept, 1)
-    readonly property var gruppen: ["Fettsäuren", "Vitamine", "Mineralstoffe"]
-    readonly property var deutsch: Qt.locale("de_DE")
+    readonly property var gruppen: ["Fatty acids", "Vitamins", "Minerals"]
+    readonly property var numberLocale: Qt.locale("en_US")
 
     onActiveChanged: if (active) fokus.forceActiveFocus()
     onRezeptChanged: {
@@ -43,16 +43,16 @@ Item {
                 root.buch = JSON.parse(text());
                 root.fehler = "";
             } catch (e) {
-                // letzten guten Stand behalten, Fehler nennen
-                root.fehler = "buch.json ist nicht lesbar: " + e.message;
+                // keep the last good state, name the error
+                root.fehler = "buch.json is not readable: " + e.message;
             }
         }
-        onLoadFailed: root.fehler = "buch.json fehlt"
+        onLoadFailed: root.fehler = "buch.json is missing"
     }
 
-    // Naehrstoffsummen fuer n Portionen; "optional"-Zutaten zaehlen nicht,
-    // sonst saehe das Rezept ohne sie besser aus, als es ist.
-    // Der Preis (Euro je 100 g) laeuft als eigener Wert "preis" mit.
+    // Nutrient sums for n servings; "optional" ingredients don't count,
+    // otherwise the recipe would look better without them than it is.
+    // The price (euro per 100 g) runs along as its own value "preis".
     function rechne(r, n) {
         const s = {};
         if (!r)
@@ -74,8 +74,8 @@ Item {
 
     function zahl(v) {
         const d = v >= 100 ? 0 : v >= 10 ? 1 : v >= 1 ? 1 : 2;
-        let t = Number(v).toLocaleString(deutsch, "f", d);
-        return d > 0 ? t.replace(/,0+$/, "") : t;
+        let t = Number(v).toLocaleString(numberLocale, "f", d);
+        return d > 0 ? t.replace(/\.0+$/, "") : t;
     }
 
     // 0.5 -> "½", 1.5 -> "1½"
@@ -87,9 +87,9 @@ Item {
         return zahl(k);
     }
 
-    readonly property var mehrzahl: ({ "Prise": "Prisen", "Glas": "Gläser", "Scheibe": "Scheiben" })
+    readonly property var mehrzahl: ({ "pinch": "pinches", "glass": "glasses", "slice": "slices", "piece": "pieces", "tub": "tubs" })
 
-    // "1 Stück" -> "2 Stück", "1½ EL" -> "3 EL" bei zwei Portionen
+    // "1 piece" -> "2 pieces", "1½ tbsp" -> "3 tbsp" for two servings
     function anzeige(z) {
         const n = portionen / (rezept.portionen || 1);
         const menge = zahl(z.menge * n) + " " + z.einheit;
@@ -140,13 +140,13 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        titel: "Rezepte"
-        untertitel: root.rezepte.length + (root.rezepte.length === 1 ? " Rezept" : " Rezepte")
-        tasten: [["Tab", "Rezept"], ["+ −", "Portionen"], ["↑↓", "blättern"], ["Esc", "schließen"]]
+        titel: "Recipes"
+        untertitel: root.rezepte.length + (root.rezepte.length === 1 ? " recipe" : " recipes")
+        tasten: [["Tab", "recipe"], ["+ −", "servings"], ["↑↓", "scroll"], ["Esc", "close"]]
     }
 
     // =================================================================
-    // Rezeptliste
+    // Recipe list
     // =================================================================
     ListView {
         id: liste
@@ -225,7 +225,7 @@ Item {
     }
 
     // =================================================================
-    // Leer / Fehler
+    // Empty / error
     // =================================================================
     Column {
         anchors.centerIn: flick
@@ -242,21 +242,21 @@ Item {
         }
         Schrift {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.fehler ? "Das Rezeptbuch lässt sich nicht öffnen" : "Gerade ist das Buch leer"
+            text: root.fehler ? "The recipe book can't be opened" : "The book is empty for now"
             font.pixelSize: Stil.fs(15)
             font.bold: true
             color: Stil.text
         }
         Schrift {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.fehler || "Neue Rezepte kommen in rezepte/buch.json"
+            text: root.fehler || "New recipes go into rezepte/buch.json"
             font.pixelSize: Stil.fs(12)
             color: Stil.textMuted
         }
     }
 
     // =================================================================
-    // Rezept
+    // Recipe
     // =================================================================
     Rollen {
         id: flick
@@ -270,7 +270,7 @@ Item {
         contentHeight: inhalt.height
         visible: !!root.rezept
 
-        // angeschnittener Inhalt blendet an beiden Kanten weich aus
+        // content cut off at either edge fades out softly
         layer.enabled: true
         layer.effect: MultiEffect {
             maskEnabled: true
@@ -285,7 +285,7 @@ Item {
             spacing: 26
             bottomPadding: 12
 
-            // ---- Titel ----
+            // ---- Title ----
             Column {
                 width: parent.width
                 spacing: 8
@@ -315,7 +315,7 @@ Item {
                 }
             }
 
-            // ---- Kennzahlen ----
+            // ---- Key figures ----
             Row {
                 id: kennzahlen
                 width: parent.width
@@ -325,10 +325,10 @@ Item {
                 Repeater {
                     id: kacheln
                     model: root.rezept ? [
-                        { wert: Math.round(root.summe.kcal || 0), einheit: "kcal", text: "Energie" },
-                        { wert: Math.round(root.summe.prot || 0), einheit: "g", text: "Eiweiß" },
-                        { wert: Math.round(root.summe.bal || 0), einheit: "g", text: "Ballaststoffe" },
-                        root.summe.preis ? { wert: Number(root.summe.preis).toLocaleString(root.deutsch, "f", 2), einheit: "€", text: "Kosten, grob" } : null,
+                        { wert: Math.round(root.summe.kcal || 0), einheit: "kcal", text: "Energy" },
+                        { wert: Math.round(root.summe.prot || 0), einheit: "g", text: "Protein" },
+                        { wert: Math.round(root.summe.bal || 0), einheit: "g", text: "Fiber" },
+                        root.summe.preis ? { wert: Number(root.summe.preis).toLocaleString(root.numberLocale, "f", 2), einheit: "€", text: "Cost, roughly" } : null,
                         { wert: root.rezept.zeit.map(z => z[1].replace(" min", "")).join(" + "), einheit: "min",
                           text: root.rezept.zeit.map(z => z[0]).join(" + ") }
                     ].filter(k => k) : []
@@ -374,7 +374,7 @@ Item {
                 }
             }
 
-            // ---- Zutaten | Zubereitung ----
+            // ---- Ingredients | preparation ----
             Row {
                 id: zweiSpalten
                 width: parent.width
@@ -390,7 +390,7 @@ Item {
                         height: 28
                         Abschnitt {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "Zutaten"
+                            text: "Ingredients"
                         }
                         Row {
                             anchors.right: parent.right
@@ -402,7 +402,7 @@ Item {
                                 width: 74
                                 anchors.verticalCenter: parent.verticalCenter
                                 horizontalAlignment: Text.AlignHCenter
-                                text: root.portionen + (root.portionen === 1 ? " Portion" : " Portionen")
+                                text: root.portionen + (root.portionen === 1 ? " serving" : " servings")
                                 font.pixelSize: Stil.fs(11)
                                 font.features: { "tnum": 1 }
                                 color: Stil.text
@@ -460,7 +460,7 @@ Item {
                     Item {
                         width: parent.width
                         height: 28
-                        Abschnitt { anchors.verticalCenter: parent.verticalCenter; text: "Zubereitung" }
+                        Abschnitt { anchors.verticalCenter: parent.verticalCenter; text: "Preparation" }
                     }
 
                     Repeater {
@@ -517,23 +517,23 @@ Item {
                 }
             }
 
-            // ---- Naehrstoffe ----
+            // ---- Nutrients ----
             Column {
                 width: parent.width
                 spacing: 14
 
                 Row {
                     spacing: 10
-                    Abschnitt { id: nTitel; text: "Nährstoffe" }
+                    Abschnitt { id: nTitel; text: "Nutrients" }
                     Schrift {
                         anchors.baseline: nTitel.baseline
-                        text: "Anteil am Tagesbedarf, je Portion"
+                        text: "Share of daily requirement, per serving"
                         font.pixelSize: Stil.fs(11)
                         color: Stil.textMuted
                     }
                 }
 
-                // Fett, Kohlenhydrate, Zucker ohne Tagesziel: eine ruhige Zeile
+                // Fat, carbohydrates, sugar without a daily target: one quiet line
                 Schrift {
                     width: parent.width
                     wrapMode: Text.WordWrap
@@ -585,13 +585,13 @@ Item {
                 }
             }
 
-            // ---- Gut zu wissen ----
+            // ---- Good to know ----
             Column {
                 width: parent.width
                 spacing: 16
                 visible: !!root.rezept && (root.rezept.hinweise || []).length > 0
 
-                Abschnitt { text: "Gut zu wissen" }
+                Abschnitt { text: "Good to know" }
 
                 Repeater {
                     model: root.rezept ? root.rezept.hinweise : []
@@ -653,7 +653,7 @@ Item {
     }
 
     // =================================================================
-    // Bausteine
+    // Building blocks
     // =================================================================
     component Abschnitt: Schrift {
         font.pixelSize: Stil.fs(15)
@@ -694,7 +694,7 @@ Item {
         }
     }
 
-    // Eine Naehrstoffzeile: Name, Fuellstand, Menge und Anteil
+    // One nutrient line: name, fill level, amount and share
     component Balken: Item {
         id: balken
         property string name

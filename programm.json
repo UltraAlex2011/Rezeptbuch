@@ -1,7 +1,7 @@
 {
     "id": "rezepte",
     "name": "Rezeptbuch",
-    "beschreibung": "Rezepte mit Zutaten, Zubereitung und allen Nährstoffen je Portion",
+    "beschreibung": "Recipes with ingredients, preparation and every nutrient per serving",
     "ansicht": "Inhalt.qml",
     "groesse": [
         980,

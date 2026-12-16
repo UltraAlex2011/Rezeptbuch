@@ -1,43 +1,43 @@
 # Rezeptbuch
 
-Eigenes Programm (Werkstatt-Vertrag), Ansicht `Inhalt.qml`, **ALT+O** (`programm.json`). In der A-Shell
-erscheint es in der Notch im eingestellten Material, ohne Shell im eigenen Fenster (`./start.sh`).
-Links die Rezeptliste, rechts das Rezept: Kennzahlen (kcal, Eiweiß, Ballaststoffe, Zeit), Zutaten mit
-Portionen (+/−, 1–12), Zubereitung nach Abends/Morgens, alle Nährstoffe als Füllstand am Tagesbedarf,
-„Gut zu wissen“. Größe: Einstellungen › Ansicht › Größe der Ansichten › Rezepte (`ansicht.rezepte`).
+Standalone program (Werkstatt contract), view `Inhalt.qml`, **ALT+O** (`programm.json`). In the A-Shell
+it appears in the notch in the configured material, without a shell in its own window (`./start.sh`).
+Recipe list on the left, the recipe on the right: key figures (kcal, protein, fiber, time), ingredients with
+servings (+/−, 1–12), preparation split into evening/morning, every nutrient as a fill level of the daily
+requirement, “Good to know”. Size: Settings › View › Size of views › Recipes (`ansicht.rezepte`).
 
-## Daten: `buch.json`
-Kein Skript, keine Datenbank – QML liest die Datei direkt und lädt sie bei Änderung live neu.
-Ist sie kaputt, bleibt der letzte gute Stand und die Ansicht nennt den Fehler.
+## Data: `buch.json`
+No script, no database – QML reads the file directly and reloads it live when it changes.
+If it is broken, the last good state stays and the view names the error.
 
-- `naehrstoffe`: id, Name, Einheit, Gruppe, Tagesziel (`ziel`, DGE-Mittel Frau/Mann; Cholin EFSA).
-  Ohne `ziel` erscheint ein Wert nur in der Textzeile (Fett, Kohlenhydrate, Zucker).
-- `lebensmittel`: jedes Lebensmittel **einmal** je 100 g (BLS/USDA-Richtwerte). Niacin als
-  Niacin-Äquivalent (Niacin + Tryptophan/60).
-- `rezepte`: titel, art, kurz, zeit `[[wann, dauer]]`, portionen, zutaten
+- `naehrstoffe`: id, name, unit, group, daily target (`ziel`, DGE average of women/men; choline EFSA).
+  Without `ziel` a value only shows up in the text line (fat, carbohydrates, sugar).
+- `lebensmittel`: every food **once** per 100 g (BLS/USDA reference values). Niacin as
+  niacin equivalent (niacin + tryptophan/60).
+- `rezepte`: titel, art, kurz, zeit `[[when, duration]]`, portionen, zutaten
   `{lm, menge, einheit, text, anzeige?}`, schritte `{wann, text}`, hinweise `{titel, text}`.
-  Summen rechnet die Ansicht selbst; Nährwerte immer je Portion, nur die Zutatenmengen wachsen.
-  `anzeige` („1 Stück“) wird mit der Portionenzahl hochgezählt.
+  The view computes the sums itself; nutrient values always per serving, only the ingredient amounts grow.
+  `anzeige` (“1 piece”) is scaled with the number of servings.
 
-Neues Rezept: fehlende Lebensmittel unter `lebensmittel` ergänzen, Rezept an `rezepte` anhängen.
+New recipe: add missing foods under `lebensmittel`, append the recipe to `rezepte`.
 
-## Rechner: `optimieren.py`
-Lineare Optimierung (eigener Zwei-Phasen-Simplex, nur Standardbibliothek): kleinste Kalorienmenge, bei der
-jeder Nährstoff ≥ Anteil (Standard 40 %) seines Tagesziels erreicht; optional Euro-Gewicht.
-`optimieren.py 0.4 150`. Kandidaten = buch.json + `KANDIDATEN` im Skript, Obergrenzen halten es essbar,
-`OHNE` = was der User nicht isst. Nicht erreichbare Stoffe werden genannt.
-Lebensmittel in buch.json tragen `preis` (Euro je 100 g) → Kachel „Kosten“. Zutaten mit `"optional": true`
-zählen nicht in die Summen.
+## Calculator: `optimieren.py`
+Linear optimization (its own two-phase simplex, standard library only): the smallest amount of calories at
+which every nutrient reaches ≥ a share (default 40 %) of its daily target; optionally weighted by price.
+`optimieren.py 0.4 150`. Candidates = buch.json + `KANDIDATEN` in the script, upper limits keep it edible,
+`OHNE` = what the user doesn't eat. Nutrients that can't be reached are named.
+Foods in buch.json carry `preis` (euro per 100 g) → “Cost” tile. Ingredients with `"optional": true`
+don't count toward the sums.
 
-## Erstes Rezept: Sattmacher-Schüssel (13.10.2026)
-Wunsch: wenig Kalorien, satt, billig, **jeder Nährstoff ≥ 40 %**, fruchtig. User mag **kein Eigelb, keine
-Mango, keine Nüsse, kein Salz im Frühstück**. Optimum ohne Rundung 585 kcal; gerundet:
-Magerquark 250 g, Milch 1,5 % 250 ml, Haferkleie 25 g, Weizenkeime 25 g, Lein 15 g, Cantaloupe 170 g,
-Kiwi 75 g → **620 kcal, 54 g Eiweiß, 15 g Ballaststoffe, ≈ 2,16 €**. Engpässe: Selen, Vitamin E, Cholin,
-Vitamin A (je 41–42 %). Unmöglich ohne Eigelb/Fisch/Salz: Vitamin D (1 %) und Jod (20 %) –
-Vitamin-D-Tropfen als optionale Zutat, Jod über Jodsalz der anderen Mahlzeiten.
+## First recipe: Filling Bowl (13.10.2026)
+Goal: few calories, filling, cheap, **every nutrient ≥ 40 %**, fruity. The user likes **no egg yolk, no
+mango, no nuts, no salt at breakfast**. Optimum without rounding 585 kcal; rounded:
+low-fat quark 250 g, milk 1.5 % 250 ml, oat bran 25 g, wheat germ 25 g, flax 15 g, cantaloupe 170 g,
+kiwi 75 g → **620 kcal, 54 g protein, 15 g fiber, ≈ €2.16**. Bottlenecks: selenium, vitamin E, choline,
+vitamin A (41–42 % each). Impossible without egg yolk/fish/salt: vitamin D (1 %) and iodine (20 %) –
+vitamin D drops as an optional ingredient, iodine via iodized salt in the other meals.
 
-## Prüfen
-Prüfstand ohne Shell: kleine Quickshell-Datei mit `PanelWindow` als Background-Layer auf DP-2 (echte GPU –
-die Kantenmaske ist ein MultiEffect-Shader, offscreen bleibt die Detailspalte leer), lädt `Fenster.qml`
-per `file://`, `grabToImage` auf ein Rechteck *mit* dunklem Grund (sonst wirkt alles blass). Kantenmaske braucht `maskThresholdMin: 0.5` – bei 0 wirkt die Maske gar nicht.
+## Testing
+Test bench without a shell: a small Quickshell file with a `PanelWindow` as a background layer on DP-2 (real GPU –
+the edge mask is a MultiEffect shader, offscreen the detail column stays empty), loads `Fenster.qml`
+via `file://`, `grabToImage` on a rectangle *with* a dark background (otherwise everything looks pale). The edge mask needs `maskThresholdMin: 0.5` – at 0 the mask has no effect at all.
